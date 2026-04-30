@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bell Sekolah</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --secondary: #F7931E;
+            --accent: #00D4FF;
+            --success: #00C853;
+            --danger: #FF3B30;
+            --warning: #FFC107;
+            --dark: #1A1A1A;
+            --darker: #0F0F0F;
+            --light: #F5F5F5;
+            --gray: #8E8E93;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, #2A1A3A 100%);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Splash Screen */
+        #splashScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--darker) 0%, #2A1A3A 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+
+        #splashScreen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .splash-content {
+            background: linear-gradient(135deg, #1F1F1F 0%, #2A2A2A 100%);
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .splash-icon {
+            font-size: 100px;
+            margin-bottom: 30px;
+            animation: bounce 2s infinite;
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-25px); }
+        }
+
+        .splash-title {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .splash-subtitle {
+            font-size: 15px;
+            color: var(--gray);
+            margin-bottom: 30px;
+        }
+
+        .splash-description {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 30px;
+            line-height: 1.6;
+            background: rgba(255, 107, 53, 0.1);
+            padding: 16px;
+            border-radius: 12px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .splash-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .splash-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .splash-btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .splash-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .splash-btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid var(--primary);
+            backdrop-filter: blur(10px);
+        }
+
+        .splash-btn-secondary:hover {
+            background: rgba(255, 107, 53, 0.2);
+        }
+
+        .permission-status {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .permission-status.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .permission-success {
+            background: rgba(0, 200, 83, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .permission-warning {
+            background: rgba(255, 193, 7, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .permission-info {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .container.hidden {
+            display: none;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(0, 212, 255, 0.05));
+            backdrop-filter: blur(20px);
+            padding: 25px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .digital-clock {
+            font-size: 40px;
+            font-weight: 800;
+            color: var(--accent);
+            font-family: 'Monaco', 'Courier New', monospace;
+            padding: 12px 24px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            min-width: 200px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding: 0 0 10px 0;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--light);
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            white-space: nowrap;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .emergency-section {
+            grid-column: 1 / -1;
+        }
+
+        /* Card */
+        .card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            backdrop-filter: blur(20px);
+            padding: 28px;
+            border-radius: 15px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 107, 53, 0.3);
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.2);
+        }
+
+        .card h2 {
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Emergency Button */
+        .emergency-btn {
+            background: linear-gradient(135deg, var(--danger), #FF1744);
+            color: white;
+            padding: 20px 40px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 6px 25px rgba(255, 59, 48, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .emergency-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(255, 59, 48, 0.6);
+        }
+
+        .emergency-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* List */
+        .schedule-list,
+        .sound-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .schedule-item,
+        .sound-item {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(0, 212, 255, 0.05));
+            padding: 16px 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            transition: all 0.3s;
+        }
+
+        .schedule-item:hover,
+        .sound-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.15);
+        }
+
+        .sound-item {
+            border-color: rgba(0, 200, 83, 0.2);
+            background: linear-gradient(135deg, rgba(0, 200, 83, 0.1), rgba(0, 212, 255, 0.05));
+        }
+
+        .sound-item:hover {
+            border-color: var(--success);
+            box-shadow: 0 4px 15px rgba(0, 200, 83, 0.15);
+        }
+
+        .schedule-name,
+        .sound-name {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .sound-name {
+            color: var(--success);
+        }
+
+        .schedule-details,
+        .sound-filename {
+            font-size: 12px;
+            color: var(--gray);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .schedule-badge {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .schedule-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-edit {
+            background: rgba(0, 212, 255, 0.2);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-edit:hover {
+            background: var(--accent);
+            color: var(--dark);
+        }
+
+        .btn-delete {
+            background: rgba(255, 59, 48, 0.2);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-preview {
+            background: rgba(0, 200, 83, 0.2);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .btn-preview:hover {
+            background: var(--success);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--light);
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group input::placeholder {
+            color: var(--gray);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.15);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1F1F1F 0%, #2A2A2A 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-header {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-transform: uppercase;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--gray);
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--accent);
+        }
+
+        /* File Input */
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 16px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 2px dashed var(--accent);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .file-input-label:hover {
+            background: rgba(0, 212, 255, 0.2);
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            font-size: 11px;
+            color: var(--gray);
+            margin-top: 8px;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+            animation: slideDown 0.3s;
+            font-weight: 700;
+            border-left: 3px solid;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: rgba(0, 200, 83, 0.15);
+            color: var(--success);
+            border-left-color: var(--success);
+        }
+
+        .alert-error {
+            background: rgba(255, 59, 48, 0.15);
+            color: var(--danger);
+            border-left-color: var(--danger);
+        }
+
+        .alert-info {
+            background: rgba(0, 212, 255, 0.15);
+            color: var(--accent);
+            border-left-color: var(--accent);
+        }
+
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.15);
+            color: var(--warning);
+            border-left-color: var(--warning);
+        }
+
+        /* Status Indicator */
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-active {
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Today Header */
+        .today-header {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .day-badge {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* Diagnostics */
+        .diag-section {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+            font-family: 'Monaco', monospace;
+            font-size: 12px;
+            margin: 20px 0;
+        }
+
+        .diag-section div {
+            margin-bottom: 6px;
+            color: var(--gray);
+        }
+
+        .diag-section strong {
+            color: var(--accent);
+        }
+
+        /* Range Slider */
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.4);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .header-right {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .digital-clock {
+                font-size: 32px;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .schedule-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .schedule-actions {
+                width: 100%;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .splash-content {
+                padding: 30px 20px;
+            }
+
+            .splash-title {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splashScreen">
+        <div class="splash-content">
+            <div class="splash-icon">🔔</div>
+            <h1 class="splash-title">Bell Sekolah</h1>
+            <p class="splash-subtitle">Manajemen Jadwal Bell Modern</p>
+            
+            <div class="splash-description">
+                🎵 Aplikasi ini memerlukan izin untuk memutar suara otomatis. Klik tombol di bawah untuk mengizinkan.
+            </div>
+
+            <div class="splash-buttons">
+                <button class="splash-btn splash-btn-primary" id="allowAutoplayBtn">
+                    ✓ Izinkan Autoplay & Masuk
+                </button>
+                <button class="splash-btn splash-btn-secondary" id="skipAutoplayBtn">
+                    ⏭️ Lewati
+                </button>
+            </div>
+
+            <div class="permission-status" id="permissionStatus"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="container hidden" id="mainApp">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔔 Bell Sekolah</h1>
+            <div class="header-right">
+                <div class="digital-clock" id="digitalClock">00:00:00</div>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-success" id="successAlert"></div>
+        <div class="alert alert-error" id="errorAlert"></div>
+        <div class="alert alert-info" id="infoAlert"></div>
+        <div class="alert alert-warning" id="warningAlert"></div>
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <button class="nav-btn active" data-tab="dashboard">📊 Dashboard</button>
+            <button class="nav-btn" data-tab="schedules">📋 Jadwal</button>
+            <button class="nav-btn" data-tab="sounds">🔊 Suara</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard">
+                <!-- Emergency Bell -->
+                <div class="card emergency-section">
+                    <h2>🚨 Bell Darurat</h2>
+                    <button class="emergency-btn" id="emergencyBtn">BUNYIKAN BELL DARURAT</button>
+                </div>
+
+                <!-- Today's Schedule -->
+                <div class="card">
+                    <div class="today-header">
+                        📅 Jadwal Hari Ini
+                        <span class="day-badge" id="todayDayName">Senin</span>
+                    </div>
+                    <ul class="schedule-list" id="todayScheduleList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <p>Tidak ada jadwal</p>
+                        </div>
+                    </ul>
+                </div>
+
+                <!-- Status -->
+                <div class="card">
+                    <h2>⏰ Status Sistem</h2>
+                    <div style="padding: 20px; text-align: center;">
+                        <div class="status-indicator status-active"></div>
+                        <strong>Sistem Aktif</strong>
+                        <p style="font-size: 12px; color: var(--gray); margin-top: 10px;">Bell akan berbunyi otomatis</p>
+                    </div>
+                </div>
+
+                <!-- Last Bell -->
+                <div class="card">
+                    <h2>📢 Bell Terakhir</h2>
+                    <div style="padding: 20px;">
+                        <p id="lastBellInfo" style="color: var(--gray); text-align: center;">Belum ada</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedules Tab -->
+        <div id="schedules" class="tab-content">
+            <div class="card">
+                <h2>📋 Manajemen Jadwal</h2>
+                <button class="btn btn-primary" id="addScheduleBtn" style="margin-bottom: 20px; width: 100%;">+ Tambah Jadwal</button>
+
+                <ul class="schedule-list" id="schedulesList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>Belum ada jadwal</p>
+                    </div>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Sounds Tab -->
+        <div id="sounds" class="tab-content">
+            <div class="card">
+                <h2>🔊 Pengaturan Suara</h2>
+
+                <h3 style="color: var(--accent); margin-bottom: 16px; font-size: 14px; text-transform: uppercase; margin-top: 20px;">➕ Unggah Suara</h3>
+                <div class="form-group">
+                    <label>Nama Suara</label>
+                    <input type="text" id="soundNameInput" placeholder="Contoh: Suara Masuk">
+                </div>
+
+                <div class="form-group">
+                    <label>File MP3</label>
+                    <div class="file-input-wrapper">
+                        <label class="file-input-label">
+                            📁 Pilih File
+                            <input type="file" id="soundFileInput" accept=".mp3">
+                        </label>
+                        <div class="file-name" id="selectedFileName"></div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="uploadSoundBtn" style="width: 100%;">📤 Simpan</button>
+
+                <h3 style="color: var(--accent); margin-bottom: 16px; font-size: 14px; text-transform: uppercase; margin-top: 30px;">📂 Daftar Suara</h3>
+                <ul class="sound-list" id="soundsList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔇</div>
+                        <p>Belum ada suara</p>
+                    </div>
+                </ul>
+
+                <h3 style="color: var(--accent); margin-bottom: 16px; font-size: 14px; text-transform: uppercase; margin-top: 30px;">🚨 Bell Darurat</h3>
+                <div style="background: rgba(0, 212, 255, 0.1); padding: 16px; border-radius: 8px; margin-bottom: 16px; border-left: 3px solid var(--accent);">
+                    <p style="color: var(--gray); font-size: 13px;">Pilih suara custom untuk bell darurat</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Suara Bell Darurat</label>
+                    <select id="emergencySoundSelect">
+                        <option value="">Gunakan Suara Default</option>
+                    </select>
+                </div>
+
+                <div style="padding: 12px; background: rgba(255, 255, 255, 0.05); border-radius: 6px; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                    <span id="currentEmergencySound" style="flex: 1; color: var(--accent); font-weight: 600; font-size: 12px;">Status: Default</span>
+                    <button type="button" class="btn-small btn-preview" id="previewEmergencyBtn">🔊 Preview</button>
+                </div>
+
+                <h3 style="color: var(--accent); margin-bottom: 16px; font-size: 14px; text-transform: uppercase; margin-top: 30px;">⚙️ Volume</h3>
+                <div class="form-group">
+                    <label style="margin-bottom: 12px;">Volume Bell (0-100%)</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="range" id="volumeControl" min="0" max="100" value="80" style="flex: 1;">
+                        <span id="volumeDisplay" style="min-width: 40px; font-weight: 700; color: var(--primary);">80%</span>
+                    </div>
+                </div>
+
+                <h3 style="color: var(--accent); margin-bottom: 16px; font-size: 14px; text-transform: uppercase; margin-top: 30px;">🔧 Diagnostik</h3>
+                <div class="diag-section">
+                    <div><strong>Jadwal:</strong> <span id="diagScheduleCount">0</span></div>
+                    <div><strong>Suara:</strong> <span id="diagSoundCount">0</span></div>
+                    <div><strong>Storage:</strong> <span id="diagStorageStatus">✓ Aktif</span></div>
+                    <div><strong>Volume:</strong> <span id="diagVolume">80%</span></div>
+                </div>
+
+                <button class="btn btn-secondary" id="resetDataBtn" style="width: 100%; margin-top: 16px;">🗑️ Reset Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="scheduleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modalTitle">Tambah Jadwal</span>
+                <button class="modal-close" id="closeScheduleModal">&times;</button>
+            </div>
+
+            <form id="scheduleForm">
+                <div class="form-group">
+                    <label>Nama Kegiatan</label>
+                    <input type="text" id="scheduleActivityName" placeholder="Contoh: Masuk, Pelajaran 1" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Hari</label>
+                        <select id="scheduleDay" required>
+                            <option value="">Pilih Hari</option>
+                            <option value="Senin">Senin</option>
+                            <option value="Selasa">Selasa</option>
+                            <option value="Rabu">Rabu</option>
+                            <option value="Kamis">Kamis</option>
+                            <option value="Jumat">Jumat</option>
+                            <option value="Sabtu">Sabtu</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jam (HH:MM)</label>
+                        <input type="time" id="scheduleTime" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Pilih Suara</label>
+                    <select id="scheduleSound" required>
+                        <option value="">Pilih Suara</option>
+                    </select>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" id="cancelScheduleBtn">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+
+
+    <!-- Autoplay Permission -->
+    <script>
+        function requestAutoplayPermission() {
+            const dummyAudio = new Audio();
+            dummyAudio.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==';
+            
+            const playPromise = dummyAudio.play();
+            
+            if (playPromise !== undefined) {
+                playPromise
+                    .then(() => {
+                        dummyAudio.pause();
+                        showSplashStatus('✓ Autoplay Diizinkan!', 'success');
+                        setTimeout(closeSplashScreen, 1500);
+                    })
+                    .catch((error) => {
+                        if (error.name === 'NotAllowedError') {
+                            showSplashStatus('⚠️ Autoplay Diblokir. Klik tombol untuk mengizinkan.', 'warning');
+                        } else {
+                            showSplashStatus('❌ Error: ' + error.message, 'info');
+                        }
+                    });
+            }
+        }
+
+        function showSplashStatus(message, type) {
+            const statusEl = document.getElementById('permissionStatus');
+            statusEl.textContent = message;
+            statusEl.className = 'permission-status show permission-' + type;
+        }
+
+        function closeSplashScreen() {
+            const splash = document.getElementById('splashScreen');
+            const mainApp = document.getElementById('mainApp');
+            
+            splash.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+            
+            setTimeout(() => {
+                document.dispatchEvent(new Event('appReady'));
+            }, 100);
+        }
+
+        document.getElementById('allowAutoplayBtn').addEventListener('click', function() {
+            const dummyAudio = new Audio();
+            dummyAudio.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==';
+            
+            dummyAudio.play().then(() => {
+                dummyAudio.pause();
+                showSplashStatus('✓ Autoplay Berhasil Diizinkan!', 'success');
+                setTimeout(closeSplashScreen, 1500);
+            }).catch((error) => {
+                showSplashStatus('⚠️ Autoplay masih diblokir. Buka pengaturan browser.', 'warning');
+                setTimeout(closeSplashScreen, 3000);
+            });
+        });
+
+        document.getElementById('skipAutoplayBtn').addEventListener('click', function() {
+            showSplashStatus('⚠️ Autoplay tidak diizinkan. Bell jadwal mungkin tidak bunyi.', 'warning');
+            setTimeout(closeSplashScreen, 2000);
+        });
+
+        window.addEventListener('load', function() {
+            requestAutoplayPermission();
+        });
+    </script>
+</body>
+</html>
